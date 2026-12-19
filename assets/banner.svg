@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300" role="img" aria-labelledby="title desc">
+  <title id="title">Secrets Kit</title>
+  <desc id="desc">A key with a hexagonal bow. Local credentials for Python and the command line. Linux, Python 3.12 or newer, MIT license.</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1">
+      <stop stop-color="#0a1226"/><stop offset="1" stop-color="#102944"/>
+    </linearGradient>
+    <linearGradient id="steel">
+      <stop stop-color="#6cafff"/><stop offset="1" stop-color="#92e1ff"/>
+    </linearGradient>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="1.1" fill="#addcff" opacity=".18"/>
+    </pattern>
+    <g id="wires" fill="none" stroke="#75baff" stroke-width="2">
+      <path d="M0 72H130l36 36h65M0 150h248M0 228h130l36-36h65"/>
+      <g fill="#163754">
+        <circle cx="237" cy="108" r="6"/><circle cx="254" cy="150" r="6"/><circle cx="237" cy="192" r="6"/>
+      </g>
+    </g>
+  </defs>
+  <rect width="1200" height="300" fill="url(#bg)" rx="18"/>
+  <rect width="1200" height="300" fill="url(#dots)" rx="18"/>
+  <g opacity=".42"><use href="#wires"/><use href="#wires" transform="translate(1200 0) scale(-1 1)"/></g>
+  <g fill="none" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" transform="translate(445 99) rotate(-40)">
+    <path d="M4 0H53v-12M36 0v-9" stroke="#ffcf55"/>
+    <path d="M-17-25L5-13V13L-17 25L-39 13V-13Z" stroke="url(#steel)" fill="#112842"/>
+    <circle cx="-18" r="6" fill="#9ddfff"/>
+  </g>
+  <g font-family="DejaVu Sans, sans-serif" fill="#f2f8ff">
+    <text x="508" y="116" font-weight="700" font-size="49" letter-spacing="-2">Secrets Kit</text>
+    <text x="600" y="163" text-anchor="middle" font-size="23" fill="#c6d8eb">Local credentials for Python and the command line</text>
+  </g>
+  <g fill="#122c46" stroke="#365778">
+    <rect x="398" y="194" width="98" height="36" rx="8"/>
+    <rect x="510" y="194" width="160" height="36" rx="8"/>
+    <rect x="684" y="194" width="118" height="36" rx="8"/>
+  </g>
+  <g text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="16" fill="#caeaff">
+    <text x="447" y="218">Linux</text>
+    <text x="590" y="218" fill="#ffdb79">Python 3.12+</text>
+    <text x="743" y="218">MIT</text>
+  </g>
+  <rect x="398" y="257" width="404" height="2" rx="1" fill="url(#steel)" opacity=".32"/>
+</svg>

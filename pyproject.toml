@@ -1,0 +1,48 @@
+[project]
+name = "secrets-kit"
+version = "0.1.0"
+license = "MIT"
+license-files = ["LICENSE"]
+description = "Typed local credentials for Python applications and command-line tools"
+requires-python = ">=3.12"
+readme = "README.md"
+dependencies = ["pydantic>=2.10,<3", "python-dotenv>=1.0,<2"]
+
+[project.optional-dependencies]
+settings = ["pydantic-settings>=2.10,<3"]
+ai = ["pydantic-ai-slim[openai]>=2.81,<3", "pydantic-settings>=2.10,<3"]
+
+[project.scripts]
+secret = "secrets_kit.cli:main"
+
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[dependency-groups]
+dev = ["pytest>=8", "pexpect>=4.9", "ruff>=0.10"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src/secrets_kit/*.py",
+    "/src/secrets_kit/py.typed",
+    "/src/secrets_kit/secret.1",
+    "/tests/*.py",
+    "/docs/check_credential_model.py",
+    "/docs/credential-models.md",
+    "/docs/integrations.md",
+    "/THREAT_MODEL.md",
+    "/assets/banner.svg",
+    "/docs/recovery.md",
+    "/CONTRIBUTING.md",
+    "/SECURITY.md",
+    "/LICENSE",
+    "/uv.lock",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/secrets_kit"]
+only-include = ["src/secrets_kit"]

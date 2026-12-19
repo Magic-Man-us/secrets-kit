@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+dist/
+build/
+.env*
+*.env
+*.pem
+*.key
+*.p12
+*.pfx
+.gnupg/
+*.gpg
+.password-store/
