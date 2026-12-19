@@ -8,6 +8,12 @@ requires-python = ">=3.12"
 readme = "README.md"
 dependencies = ["pydantic>=2.10,<3", "python-dotenv>=1.0,<2"]
 
+[project.urls]
+Repository = "https://github.com/Magic-Man-us/secrets-kit"
+Documentation = "https://github.com/Magic-Man-us/secrets-kit#quick-start"
+Issues = "https://github.com/Magic-Man-us/secrets-kit/issues"
+Security = "https://github.com/Magic-Man-us/secrets-kit/blob/main/SECURITY.md"
+
 [project.optional-dependencies]
 settings = ["pydantic-settings>=2.10,<3"]
 ai = ["pydantic-ai-slim[openai]>=2.81,<3", "pydantic-settings>=2.10,<3"]

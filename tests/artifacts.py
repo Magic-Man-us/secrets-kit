@@ -6,6 +6,8 @@ from email.parser import BytesParser
 from pathlib import Path
 from zipfile import ZipFile
 
+repository = "https://github.com/Magic-Man-us/secrets-kit"
+banner_root = "https://raw.githubusercontent.com/Magic-Man-us/secrets-kit/main/"
 package = {
     f"secrets_kit/{filename}"
     for filename in (
@@ -41,6 +43,9 @@ with ZipFile(wheel) as archive:
     assert headers["License-Expression"] == "MIT"
     assert set(headers.get_all("Provides-Extra", [])) == {"ai", "settings"}
     assert headers["Requires-Python"] == ">=3.12"
+    assert f"Repository, {repository}" in headers.get_all("Project-URL", [])
+    assert headers["Description-Content-Type"] == "text/markdown"
+    assert headers.get_payload(decode=True) == Path("README.md").read_bytes()
     for filename in package:
         assert archive.read(filename) == (Path("src") / filename).read_bytes(), filename
 (source,) = dist.glob("secrets_kit-*.tar.gz")
@@ -79,10 +84,12 @@ with tarfile.open(source) as archive:
             continue
         assert archive.extractfile(member).read() == path.read_bytes(), path
         if path.suffix == ".md":
-            for target in re.findall(
-                r'\]\(([^)]+)\)|<img src="([^"]+)"', path.read_text()
-            ):
-                link = target[0] or target[1]
+            for link in re.findall(r"\]\(([^)]+)\)", path.read_text()):
+                if path.name == "README.md":
+                    assert link.startswith(("https://", "#")), link
+                    link = link.removeprefix(f"{repository}/blob/main/").removeprefix(
+                        banner_root
+                    )
                 if link.startswith("https://"):
                     continue
                 filename, _, anchor = link.partition("#")
