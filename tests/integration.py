@@ -1,3 +1,4 @@
+import json
 import os
 import pathlib
 import shutil
@@ -49,8 +50,11 @@ done
             assert (p.returncode == 0) == ok, (args, p.stdout, p.stderr)
             return p.stdout
 
+        # Keep the redaction sentinel in both per-run import fixtures.
+        original = f"dummy-private-{root.name}= #test"
+        replacement = f"dummy-private-{root.name}-updated"
         f = root / "test.env"
-        src = 'export TOKEN="dummy-private= #test"\nOTHER=\u0024{TOKEN}\n'
+        src = f'export TOKEN="{original}"\nOTHER=${{TOKEN}}\n'
         f.write_text(src)
         imp = ["import", str(f), "--prefix", "demo"]
         assert "create demo/TOKEN" in cli(*imp, "--dry-run")
@@ -71,13 +75,13 @@ done
                 + ' and os.environ["OTHER"]=="${TOKEN}"',
             )
 
-        runcheck("dummy-private= #test")
+        runcheck(original)
         j = root / "data.json"
-        j.write_text('{"TOKEN":"dummy-private2"}')
+        j.write_text(json.dumps({"TOKEN": replacement}))
         assert "skip" in cli("import", str(j), "--prefix", "demo")
-        runcheck("dummy-private= #test")
+        runcheck(original)
         cli("import", str(j), "--prefix", "demo", "--overwrite")
-        runcheck("dummy-private2")
+        runcheck(replacement)
         cli(
             "import",
             "-",
@@ -163,7 +167,7 @@ done
         cli("run", "TOKEN=demo/TOKEN", "--", "true", ok=False)
         subprocess.run(["gpgconf", "--kill", "gpg-agent"], check=True)
         os.environ["GNUPGHOME"] = str(restored / "backup")
-        runcheck("dummy-private2")
+        runcheck(replacement)
         print("PASS")
     finally:
         subprocess.run(["gpgconf", "--kill", "gpg-agent"])

@@ -1,0 +1,33 @@
+name: Verify Secrets Kit
+description: Build and test the SDK, CLI and installed wheel
+runs:
+  using: composite
+  steps:
+    - run: sudo apt-get update && sudo apt-get install -y pass gnupg
+      shell: bash
+    - run: uv sync --locked --python 3.12
+      shell: bash
+    - run: uv run --locked ruff check
+      shell: bash
+    - run: uv run --locked ruff format --check
+      shell: bash
+    - run: uv run --locked pytest -W error
+      shell: bash
+    - run: uv run --locked python docs/check_credential_model.py
+      shell: bash
+    - run: uv run --isolated --no-project --python 3.12 --with . --with pydantic==2.10.0 --with python-dotenv==1.0.0 --with pytest python -I -m pytest -W error
+      shell: bash
+    - run: uv run --locked --all-extras pytest -W error
+      shell: bash
+    - run: uv build
+      shell: bash
+    - run: uv run --locked python tests/artifacts.py
+      shell: bash
+    - shell: bash
+      run: |
+        uv venv --python 3.12 /tmp/kit-wheel
+        uv pip install --python /tmp/kit-wheel/bin/python dist/*.whl
+        /tmp/kit-wheel/bin/python -I tests/store_roots.py
+        uv run --locked python tests/integration.py /tmp/kit-wheel/bin/secret
+        uv pip install --python /tmp/kit-wheel/bin/python "secrets-kit[ai] @ file://$(realpath dist/*.whl)" pytest
+        /tmp/kit-wheel/bin/python -I -m pytest -W error tests/test_settings.py tests/test_ai.py

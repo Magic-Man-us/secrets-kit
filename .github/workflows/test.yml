@@ -2,12 +2,6 @@ name: Tests
 on:
   push:
   pull_request:
-  workflow_call:
-    inputs:
-      release_artifacts:
-        description: Verify and retain the tested distributions for publishing
-        type: boolean
-        default: false
 permissions:
   contents: read
 jobs:
@@ -20,57 +14,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-      - name: Check release tag and source
-        if: inputs.release_artifacts && github.event_name == 'release'
-        run: |
-          version=$(uv version --short)
-          if [[ "$GITHUB_REF" != "refs/tags/v$version" ]]; then
-            echo "::error::Expected the release tag v$version"
-            exit 1
-          fi
-          if ! git merge-base --is-ancestor HEAD origin/main; then
-            echo "::error::The tagged commit must be on main"
-            exit 1
-          fi
-      - run: sudo apt-get update && sudo apt-get install -y pass gnupg
-      - run: uv sync --locked --python 3.12
-      - run: uv run --locked ruff check
-      - run: uv run --locked ruff format --check
-      - run: uv run --locked pytest -W error
-      - run: uv run --locked python docs/check_credential_model.py
-      - run: uv run --isolated --no-project --python 3.12 --with . --with pydantic==2.10.0 --with python-dotenv==1.0.0 --with pytest python -I -m pytest -W error
-      - run: uv run --locked --all-extras pytest -W error
-      - run: uv build
-      - run: uv run --locked python tests/artifacts.py
-      - run: |
-          uv venv --python 3.12 /tmp/kit-wheel
-          uv pip install --python /tmp/kit-wheel/bin/python dist/*.whl
-          /tmp/kit-wheel/bin/python -I tests/store_roots.py
-          uv run --locked python tests/integration.py /tmp/kit-wheel/bin/secret
-          uv pip install --python /tmp/kit-wheel/bin/python "secrets-kit[ai] @ file://$(realpath dist/*.whl)" pytest
-          /tmp/kit-wheel/bin/python -I -m pytest -W error tests/test_settings.py tests/test_ai.py
-      - name: Check metadata and install both archives outside the checkout
-        if: inputs.release_artifacts
-        run: |
-          version=$(uv version --short)
-          dist="$PWD/dist/secrets_kit-$version"
-          uvx --from twine==7.0.0 twine check --strict dist/*.whl dist/*.tar.gz
-          scratch=$(mktemp -d)
-          cd "$scratch"
-          for archive in "$dist-py3-none-any.whl" "$dist.tar.gz"; do
-            envdir="$scratch/$(basename "$archive")-env"
-            uv venv --python 3.12 "$envdir"
-            uv pip install --python "$envdir/bin/python" "$archive"
-            uv pip check --python "$envdir/bin/python"
-            "$envdir/bin/python" -I -c 'from secrets_kit import Credentials, Protected, SecretStore'
-            test "$("$envdir/bin/secret" --version)" = "Secrets Kit $version"
-          done
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: inputs.release_artifacts
         with:
-          name: distributions
-          path: |
-            dist/*.whl
-            dist/*.tar.gz
-          if-no-files-found: error
-          retention-days: 7
+          version: '0.13.9'
+          enable-cache: false
+      - uses: ./.github/actions/verify
