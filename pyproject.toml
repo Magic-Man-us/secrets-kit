@@ -1,6 +1,6 @@
 [project]
 name = "secrets-kit"
-version = "0.1.0"
+version = "0.1.1"
 license = "MIT"
 license-files = ["LICENSE"]
 description = "Typed local credentials for Python applications and command-line tools"
